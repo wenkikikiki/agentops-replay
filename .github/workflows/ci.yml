@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  static-and-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.8"
+      - name: Install Python
+        run: uv python install 3.12.13
+      - name: Sync dependencies
+        run: uv sync --locked
+      - name: Ruff lint
+        run: uv run ruff check .
+      - name: Ruff format check
+        run: uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy src tests
+      - name: Bandit
+        run: uv run bandit -q -r src -x tests,.venv,.agentops
+      - name: Detect secrets
+        run: git ls-files -z | xargs -0 uv run detect-secrets-hook --baseline .secrets.baseline --
+      - name: Tests
+        run: >
+          uv run pytest tests/unit tests/integration
+          -m "not sbx and not pgvector"
+          --cov=agentops
+          --cov-report=term-missing
+          --cov-fail-under=85

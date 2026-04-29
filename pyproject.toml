@@ -1,0 +1,122 @@
+[project]
+name = "agentops-replay"
+version = "0.2.0"
+description = "MicroVM-backed coding-agent runtime with checkpoint-aware evidence retrieval."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+authors = [
+  { name = "AgentOps Replay Contributors" },
+]
+keywords = ["agent", "coding-agent", "evals", "retrieval", "sandbox"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "alembic==1.18.4",
+  "pydantic==2.13.3",
+  "pydantic-settings==2.14.0",
+  "psycopg[binary]==3.3.3",
+  "rich==15.0.0",
+  "sentence-transformers==5.4.1",
+  "SQLAlchemy==2.0.49",
+  "structlog==25.5.0",
+  "torch==2.11.0",
+  "typer==0.25.0",
+]
+
+[project.scripts]
+agentops = "agentops.cli:app"
+
+[project.urls]
+Repository = "https://github.com/codestrongestx/agentops-replay"
+Issues = "https://github.com/codestrongestx/agentops-replay/issues"
+
+[dependency-groups]
+dev = [
+  "bandit==1.9.4",
+  "coverage==7.13.5",
+  "detect-secrets==1.5.0",
+  "hatchling==1.28.0",
+  "mypy==1.20.2",
+  "pre-commit==4.6.0",
+  "pytest==9.0.3",
+  "pytest-cov==7.1.0",
+  "pytest-xdist==3.8.0",
+  "ruff==0.15.12",
+]
+
+[build-system]
+requires = ["hatchling==1.28.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentops"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "B",
+  "UP",
+  "SIM",
+  "ARG",
+  "PTH",
+  "RUF",
+  "TRY",
+  "PERF",
+  "PL",
+]
+ignore = [
+  "PLR0913",
+  "TRY003",
+  "EM101",
+  "EM102",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+cache_dir = "/dev/null"
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+no_implicit_optional = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+markers = [
+  "unit: fake-backend tests",
+  "integration: non-sbx integration tests",
+  "pgvector: requires PostgreSQL + pgvector",
+  "sbx: requires Docker Sandboxes sbx",
+  "eval: fixture evaluation tests",
+]
+addopts = "-ra"
+
+[tool.coverage.run]
+branch = true
+source = ["agentops"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", ".agentops"]

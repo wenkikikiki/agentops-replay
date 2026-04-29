@@ -1,0 +1,38 @@
+name: sbx-acceptance
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sbx-acceptance:
+    runs-on:
+      - self-hosted
+      - ubuntu-24.04
+      - x86_64
+      - kvm
+    env:
+      AGENTOPS_PGVECTOR_DSN: ${{ secrets.AGENTOPS_PGVECTOR_DSN }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.8"
+      - name: Install Python
+        run: uv python install 3.12.13
+      - name: Sync dependencies
+        run: uv sync --locked
+      - name: Validate sbx
+        run: uv run agentops doctor --sbx
+      - name: Run database migrations
+        run: uv run alembic upgrade head
+      - name: Validate RAG dependencies
+        run: uv run agentops doctor --rag
+      - name: Sandbox smoke
+        run: uv run agentops sandbox smoke
+      - name: Fixture smoke eval
+        run: uv run agentops eval --suite fixture_smoke --retrieval repo+failure
+      - name: Replay latest run
+        run: |
+          latest_run_id="$(ls -td .agentops/runs/* | head -n 1 | xargs basename)"
+          uv run agentops replay "${latest_run_id}" --retrieval recorded
